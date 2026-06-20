@@ -1,0 +1,376 @@
+/* Общие настройки и сброс */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Geist', 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #0c2018 0%, #050709 70%);
+    color: #e2e8f0;
+    min-height: 100vh; /* Пофиксил тут */
+    overflow-x: hidden;
+}
+
+/* Сетка на заднем фоне */
+.bg-grid {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Шапка сайта */
+.header {
+    background: rgba(10, 15, 13, 0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(16, 185, 129, 0.15);
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+.logo-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-badge {
+    background: #10b981;
+    color: #000;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+.logo-text {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #fff;
+}
+
+/* Основной контейнер - Двухколоночный сплит */
+.main-container {
+    max-width: 1500px;
+    margin: 40px auto;
+    padding: 0 30px;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 30px;
+    position: relative;
+    z-index: 10;
+}
+
+/* Кастомные карточки */
+.card {
+    background: linear-gradient(135deg, rgba(15, 23, 20, 0.7) 0%, rgba(10, 11, 15, 0.8) 100%);
+    border: 1px solid rgba(16, 185, 129, 0.1);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: #10b981;
+    border-radius: 2px;
+}
+
+/* Прокачанная Дропзона */
+.dropzone-container {
+    border: 2px dashed rgba(16, 185, 129, 0.2);
+    background: rgba(5, 8, 7, 0.6);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.dropzone-container:hover {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.04);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.05);
+}
+
+.dropzone-container input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.dropzone-text {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 10px;
+}
+
+.dropzone-hint {
+    font-size: 10px;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Главная кнопка действия */
+.btn-submit {
+    background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.2);
+}
+
+.btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 25px rgba(16, 185, 129, 0.4);
+}
+
+/* Зона результатов */
+.result-box {
+    background: rgba(5, 7, 6, 0.8);
+    border: 1px solid rgba(16, 185, 129, 0.15);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 10px;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+}
+
+.confidence-badge {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.data-field {
+    margin-bottom: 14px;
+}
+
+.data-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.data-value {
+    font-size: 13px;
+    color: #fff;
+    font-weight: 500;
+}
+
+.data-snippet {
+    font-size: 12px;
+    color: #94a3b8;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    line-height: 1.6;
+}
+
+/* Лоадер */
+.loader-spinner {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #10b981;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    to { transform: rotate(300deg); }
+}
+
+/* Стилизация таблицы логов */
+.table-wrapper {
+    overflow-x: auto;
+    max-height: 600px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th {
+    background: rgba(5, 7, 6, 0.9);
+    padding: 14px 20px;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.15);
+    position: sticky;
+    top: 0;
+}
+
+td {
+    padding: 14px 20px;
+    font-size: 13px;
+    color: #cbd5e1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+tr:hover td {
+    background: rgba(16, 185, 129, 0.02);
+    color: #fff;
+}
+
+.search-input {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(16, 185, 129, 0.15);
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: #fff;
+    font-size: 12px;
+    width: 260px;
+    transition: all 0.2s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #10b981;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
+}
+
+/* Добавь это в начало своего CSS */
+:root {
+    --accent: #10b981;
+    --bg-dark: #09090b;
+}
+
+body { background: var(--bg-dark); color: white; font-family: 'Inter', sans-serif; }
+
+/* Эффект «стеклянной» панели */
+.panel {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    transition: 0.3s ease;
+}
+
+/* Анимированный прогресс-бар */
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+}
+
+/* Пульсирующая точка статуса */
+.status-chip {
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+
+
+/* style.css — вспомогательные стили поверх Tailwind */
+
+:root {
+    --accent: #10b981;
+    --accent-dim: rgba(16, 185, 129, 0.15);
+    --bg-dark: #0d1117;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Mono-класс (дублируем на случай если Tailwind не подгрузится) */
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* Прогресс-бар confidence */
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+}
+
+/* Пульсирующий статус */
+.status-chip {
+    animation: statusPulse 2s infinite;
+}
+
+@keyframes statusPulse {
+    0%   { box-shadow: 0 0 0 0   rgba(16, 185, 129, 0.4); }
+    70%  { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);   }
+    100% { box-shadow: 0 0 0 0   rgba(16, 185, 129, 0);   }
+}
+
+/* Кастомный скроллбар */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.4); }

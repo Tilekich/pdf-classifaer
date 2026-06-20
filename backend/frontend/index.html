@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBANK | AI Document Classifier</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g1:#6366f1;--g2:#8b5cf6;--g3:#06b6d4;--g4:#10b981;--g5:#f59e0b;
+  --accent:#10b981;--accent2:#6366f1;
+  --bg:#060810;--bg2:rgba(255,255,255,0.04);--bg3:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f1f5f9;--muted:#64748b;--dim:#334155;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* AURORA BACKGROUND */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% -10%,rgba(99,102,241,0.18) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 10%,rgba(6,182,212,0.12) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 60% at 50% 100%,rgba(16,185,129,0.08) 0%,transparent 50%);
+  pointer-events:none;z-index:0
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);
+  background-size:52px 52px;pointer-events:none;z-index:0
+}
+
+/* RAINBOW TEXT */
+@keyframes rainbow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.rainbow{
+  background:linear-gradient(90deg,#6366f1,#8b5cf6,#06b6d4,#10b981,#f59e0b,#ef4444,#ec4899,#6366f1);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:rainbow 4s ease infinite
+}
+
+/* SHIMMER BORDER */
+@keyframes borderSpin{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.shimmer-wrap{position:relative;border-radius:16px;padding:1px;
+  background:linear-gradient(90deg,#6366f1,#8b5cf6,#06b6d4,#10b981,#f59e0b,#ef4444,#ec4899,#6366f1);
+  background-size:300% 100%;animation:borderSpin 3s linear infinite}
+.shimmer-inner{background:rgba(6,8,16,0.95);border-radius:15px}
+
+/* GLOW PULSE */
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(16,185,129,0.2),0 0 40px rgba(99,102,241,0.1)}
+  50%{box-shadow:0 0 30px rgba(16,185,129,0.35),0 0 60px rgba(99,102,241,0.2)}}
+
+/* NAV */
+nav{position:relative;z-index:100;display:flex;justify-content:space-between;align-items:center;
+  max-width:1280px;margin:0 auto;padding:20px 28px;
+  border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:12px}
+.logo-badge{
+  background:linear-gradient(135deg,#10b981,#6366f1);
+  color:#fff;font-weight:700;font-size:14px;padding:5px 12px;border-radius:8px;
+  box-shadow:0 0 20px rgba(16,185,129,0.4),0 0 40px rgba(99,102,241,0.2)}
+.logo-title{font-size:15px;font-weight:600;letter-spacing:-0.02em}
+.nav-tabs{display:flex;gap:2px;background:var(--bg2);padding:4px;border-radius:12px;border:1px solid var(--border)}
+.nav-tabs a{text-decoration:none;font-size:12px;font-weight:500;padding:7px 18px;border-radius:9px;
+  color:var(--muted);transition:all 0.2s}
+.nav-tabs a.active{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.nav-tabs a:hover:not(.active){color:var(--text)}
+.status{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;
+  color:var(--accent);font-family:'JetBrains Mono',monospace;letter-spacing:0.05em}
+.status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 8px var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(1.2)}}
+
+/* MAIN */
+main{position:relative;z-index:1;max-width:1280px;margin:36px auto;
+  padding:0 28px 80px;display:grid;grid-template-columns:420px 1fr;gap:28px}
+@media(max-width:960px){main{grid-template-columns:1fr}}
+
+/* CARDS */
+.card{
+  background:rgba(255,255,255,0.035);
+  border:1px solid var(--border);border-radius:18px;padding:26px;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:border-color 0.3s}
+.card:hover{border-color:var(--border2)}
+.card-title{font-size:13px;font-weight:600;color:var(--text);
+  display:flex;align-items:center;gap:10px;margin-bottom:20px;letter-spacing:-0.01em}
+.card-title::before{content:'';width:3px;height:14px;
+  background:linear-gradient(180deg,#6366f1,#10b981);border-radius:2px;flex-shrink:0}
+
+/* DROPZONE */
+.dropzone{
+  border:1.5px dashed rgba(255,255,255,0.1);border-radius:14px;
+  padding:40px 24px;text-align:center;cursor:pointer;
+  transition:all 0.25s;background:rgba(0,0,0,0.2);margin-bottom:14px;
+  position:relative;overflow:hidden}
+.dropzone::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(99,102,241,0.05),rgba(16,185,129,0.05));
+  opacity:0;transition:opacity 0.3s}
+.dropzone:hover::before,.dropzone.drag-over::before{opacity:1}
+.dropzone:hover,.dropzone.drag-over{
+  border-color:rgba(16,185,129,0.4);
+  box-shadow:0 0 30px rgba(16,185,129,0.08) inset}
+.drop-icon{width:40px;height:40px;margin:0 auto 14px;display:block;
+  stroke:var(--muted);transition:stroke 0.2s}
+.dropzone:hover .drop-icon{stroke:var(--accent)}
+#fileNameDisplay{font-size:13px;color:var(--muted);transition:color 0.2s}
+.dropzone:hover #fileNameDisplay{color:var(--text)}
+.drop-hint{font-size:10px;color:var(--dim);margin-top:5px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:0.08em}
+
+/* BUTTON */
+.btn-primary{
+  width:100%;font-size:12px;font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;padding:14px;border:none;border-radius:12px;
+  cursor:pointer;position:relative;overflow:hidden;transition:all 0.2s;
+  background:linear-gradient(90deg,#10b981,#6366f1,#8b5cf6,#10b981);
+  background-size:300% 100%;animation:rainbow 3s ease infinite;
+  color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.3)}
+.btn-primary::after{content:'';position:absolute;inset:0;
+  background:rgba(255,255,255,0);transition:background 0.2s}
+.btn-primary:hover::after{background:rgba(255,255,255,0.1)}
+.btn-primary:hover{transform:translateY(-1px);
+  box-shadow:0 8px 30px rgba(16,185,129,0.3),0 4px 15px rgba(99,102,241,0.2)}
+.btn-primary:active{transform:translateY(0)}
+
+/* PLACEHOLDER */
+.placeholder{
+  border:1.5px dashed var(--border);border-radius:16px;
+  padding:52px 20px;text-align:center;color:var(--dim);
+  font-size:10px;font-family:'JetBrains Mono',monospace;
+  letter-spacing:0.12em;text-transform:uppercase}
+
+/* LOADER */
+.loader{display:none;background:var(--bg2);border:1px solid var(--border);
+  border-radius:16px;padding:40px 20px;text-align:center}
+.spinner{width:36px;height:36px;margin:0 auto 16px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent,#6366f1,#8b5cf6,#06b6d4,#10b981);
+  animation:spin 1s linear infinite;position:relative}
+.spinner::after{content:'';position:absolute;inset:3px;border-radius:50%;background:rgba(6,8,16,0.95)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader p{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:0.05em}
+
+/* RESULT */
+.result-card{display:none;border-radius:16px;padding:22px;
+  background:rgba(255,255,255,0.035);border:1px solid rgba(16,185,129,0.2);
+  animation:fadeIn 0.4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.result-tag{font-size:9px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;
+  font-family:'JetBrains Mono',monospace;margin-bottom:18px;
+  background:linear-gradient(90deg,#10b981,#6366f1);-webkit-background-clip:text;
+  background-clip:text;-webkit-text-fill-color:transparent}
+.result-row{display:flex;justify-content:space-between;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.result-row:last-of-type{border:none}
+.rk{color:var(--muted)}
+.rv{font-weight:500;color:var(--text);text-align:right;max-width:210px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:'JetBrains Mono',monospace;font-size:11px}
+.preview-label{font-size:11px;color:var(--muted);margin:14px 0 7px}
+.preview-text{font-size:12px;color:#94a3b8;background:rgba(0,0,0,0.3);
+  padding:13px;border-radius:10px;border:1px solid var(--border);
+  line-height:1.75}
+
+/* RIGHT COL */
+.col-right{display:flex;flex-direction:column}
+.col-right .card{flex:1;display:flex;flex-direction:column}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.card-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.link-all{font-size:11px;color:var(--accent);text-decoration:none;
+  font-family:'JetBrains Mono',monospace;opacity:0.7;transition:opacity 0.2s}
+.link-all:hover{opacity:1}
+
+/* TABLE */
+.table-wrap{flex:1;border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  background:rgba(0,0,0,0.2)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border)}
+th{padding:11px 16px;font-size:9px;font-weight:600;text-transform:uppercase;
+  letter-spacing:0.1em;color:var(--dim);font-family:'JetBrains Mono',monospace;text-align:left}
+th.c{text-align:center}
+td{padding:11px 16px;color:#94a3b8;border-bottom:1px solid rgba(255,255,255,0.03)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background 0.15s}
+tbody tr:hover td{background:rgba(16,185,129,0.04);color:var(--text)}
+td.c{text-align:center}
+.badge{display:inline-block;padding:3px 9px;border-radius:6px;
+  font-size:9px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  background:rgba(99,102,241,0.12);color:#818cf8;border:1px solid rgba(99,102,241,0.2)}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="logo-badge">M</div>
+    <span class="logo-title"><span class="rainbow">AI Classifier</span></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:20px">
+    <div class="nav-tabs">
+      <a href="index.html" class="active">Анализатор</a>
+      <a href="collection.html">База данных</a>
+    </div>
+    <div class="status">Online</div>
+  </div>
+</nav>
+
+<main>
+  <!-- LEFT -->
+  <div style="display:flex;flex-direction:column;gap:18px">
+
+    <div class="card">
+      <div class="card-title">Загрузка документа</div>
+      <form id="uploadForm">
+        <div class="dropzone" id="dropZone">
+          <input type="file" id="fileInput" accept=".pdf" style="display:none">
+          <svg class="drop-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+          </svg>
+          <div id="fileNameDisplay">Перетащите PDF или кликните сюда</div>
+          <div class="drop-hint">только PDF · макс. 15 МБ</div>
+        </div>
+        <button type="submit" class="btn-primary">Запустить анализ</button>
+      </form>
+    </div>
+
+    <div class="placeholder" id="resultPlaceholder">Ожидание файла</div>
+
+    <div class="loader" id="loading">
+      <div class="spinner"></div>
+      <p>Gemma 4 анализирует документ...</p>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-tag">Результат анализа</div>
+      <div class="result-row"><span class="rk">Файл</span><span class="rv" id="resFilename"></span></div>
+      <div class="result-row"><span class="rk">Класс</span>
+        <span class="rv" id="resType" style="background:linear-gradient(90deg,#10b981,#6366f1);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent"></span>
+      </div>
+      <div class="result-row"><span class="rk">Точность</span><span class="rv" id="resConfidence"></span></div>
+      <div class="result-row"><span class="rk">Страниц</span><span class="rv" id="resPages">—</span></div>
+      <div class="preview-label">Краткое описание</div>
+      <div class="preview-text" id="resPreview"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col-right">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" style="margin-bottom:4px">История загрузок</div>
+          <div class="card-sub">Последние документы из SQLite</div>
+        </div>
+        <a href="collection.html" class="link-all">Все →</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="c" style="width:52px">ID</th>
+              <th>Файл</th>
+              <th>Класс</th>
+              <th class="c">Точность</th>
+            </tr>
+          </thead>
+          <tbody id="documentsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="static/app.js"></script>
+</body>
+</html>
